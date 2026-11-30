@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useLocalStorage from "../hooks/useLocalStorage";
 
 const SEARCH_QUERY = `
   query ($search: String) {
@@ -18,7 +19,7 @@ const SEARCH_QUERY = `
 `;
 
 function Anime () {
-  const [term, setTerm] = useState("");
+  const [term, setTerm] = useLocalStorage("anime-term", "");
   const [shows, setShows] = useState([]);
   const [status, setStatus] = useState("idle");
 
