@@ -19,7 +19,7 @@ const SEARCH_QUERY = `
 `;
 
 function Anime () {
-  const [term, setTerm] = useLocalStorage("anime-term", "");
+  const [term, setTerm] = useState("");
   const [shows, setShows] = useState([]);
   const [status, setStatus] = useState("idle");
 
