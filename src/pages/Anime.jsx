@@ -1,5 +1,8 @@
 import { useState } from "react";
 import useLocalStorage from "../hooks/useLocalStorage";
+import { useFavorites } from "../context/favoritesContext";
+
+
 
 const SEARCH_QUERY = `
   query ($search: String) {
@@ -22,6 +25,7 @@ function Anime () {
   const [term, setTerm] = useState("");
   const [shows, setShows] = useState([]);
   const [status, setStatus] = useState("idle");
+  const { favorites, addFavorite, removeFavorite } = useFavorites();
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -94,25 +98,43 @@ function Anime () {
             <p className="mt-4 text-slate-300"> No anime found. Try another title!</p>
           )}
 
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {shows.map ((show) => (
-              <li
-                key={show.id}
-                className="rounded-xl border border-slate-700 bg-slate-800 p-4"
-                >
-                  <h3 className="font-semibold text-sky-200">
-                    {show.title.english ?? show.title.romaji}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-300">
-                    {show.episodes ?? "?"} episodes · Score:{" "}
-                    {show.averageScore ?? "N/A"}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-400">
-                    {show.genres.join(", ")}
-                  </p>
-                </li>
-            ))}
-          </ul>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {shows.map((show) => {
+          const title = show.title.english ?? show.title.romaji;
+          const isSaved = favorites.some((fav) => fav.id === show.id);
+
+          return (
+            <li
+              key={show.id}
+              className="rounded-xl border border-slate-700 bg-slate-800 p-4"
+            >
+              <h3 className="font-semibold text-sky-200">{title}</h3>
+              <p className="mt-1 text-sm text-slate-300">
+                {show.episodes ?? "?"} episodes · Score:{" "}
+                {show.averageScore ?? "N/A"}
+              </p>
+              <p className="mt-1 text-sm text-slate-400">
+                {show.genres.join(", ")}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  isSaved
+                    ? removeFavorite(show.id)
+                    : addFavorite({ id: show.id, title })
+                }
+                className={`mt-3 rounded-lg border px-3 py-1 text-sm ${
+                  isSaved
+                    ? "border-pink-300 text-pink-300"
+                    : "border-sky-300 text-sky-300 hover:bg-sky-300 hover:text-slate-900"
+                }`}
+              >
+                {isSaved ? "Saved ✓" : "Save"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>          
     </section>
   );
 }
