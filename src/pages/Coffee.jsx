@@ -2,18 +2,34 @@ import { useState } from "react";
 import useLocalStorage from "../hooks/useLocalStorage";
 import CoffeeForm from "../components/CoffeeForm";
 import CoffeeCard from "../components/CoffeeCard";
+import { useFavorites } from "../context/favoritesContext";
 
 function Coffee() {
   const [coffees, setCoffees] = useLocalStorage("fanhub-coffees", []);
   const [minRating, setMinRating] = useState(0);
+  const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
   function addCoffee(coffee) {
     setCoffees([...coffees, { ...coffee, id: Date.now() }]);
   }
 
   function deleteCoffee(id) {
-    setCoffees(coffees.filter((coffee) => coffee.id !== id));
+  removeFavorite("coffee", id);
+  setCoffees(coffees.filter((coffee) => coffee.id !== id));
+}
+
+function toggleFavorite(coffee) {
+  if (isFavorite("coffee", coffee.id)) {
+    removeFavorite("coffee", coffee.id);
+  } else {
+    addFavorite({
+      type: "coffee",
+      id: coffee.id,
+      title: coffee.name,
+      subtitle: coffee.place,
+    });
   }
+}
 
   const visibleCoffees = coffees.filter((coffee) => coffee.rating >= minRating);
 
@@ -46,7 +62,13 @@ function Coffee() {
       ) : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {visibleCoffees.map((coffee) => (
-            <CoffeeCard key={coffee.id} {...coffee} onDelete={deleteCoffee} />
+            <CoffeeCard
+  key={coffee.id}
+  {...coffee}
+  favorited={isFavorite("coffee", coffee.id)}
+  onToggleFavorite={() => toggleFavorite(coffee)}
+  onDelete={deleteCoffee}
+/>
           ))}
         </div>
       )}

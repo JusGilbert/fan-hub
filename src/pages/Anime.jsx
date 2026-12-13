@@ -25,7 +25,7 @@ function Anime () {
   const [term, setTerm] = useState("");
   const [shows, setShows] = useState([]);
   const [status, setStatus] = useState("idle");
-  const { favorites, addFavorite, removeFavorite } = useFavorites();
+  const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -101,7 +101,7 @@ function Anime () {
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {shows.map((show) => {
           const title = show.title.english ?? show.title.romaji;
-          const isSaved = favorites.some((fav) => fav.id === show.id);
+          const isSaved = isFavorite("anime", show.id);
 
           return (
             <li
@@ -119,10 +119,10 @@ function Anime () {
               <button
                 type="button"
                 onClick={() =>
-                  isSaved
-                    ? removeFavorite(show.id)
-                    : addFavorite({ id: show.id, title })
-                }
+  isSaved
+    ? removeFavorite("anime", show.id)
+    : addFavorite({ type: "anime", id: show.id, title })
+}
                 className={`mt-3 rounded-lg border px-3 py-1 text-sm ${
                   isSaved
                     ? "border-pink-300 text-pink-300"

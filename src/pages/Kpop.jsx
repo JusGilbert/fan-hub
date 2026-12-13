@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useFavorites} from "../context/favoritesContext";
 
 function Kpop() {
   const [term, setTerm] = useState("");
   const [songs, setSongs] = useState([]);
   const [status, setStatus] = useState("idle");
+  const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -32,7 +34,7 @@ function Kpop() {
 
   return (
     <section>
-      <h2 className="text-2xl font-semibold text-sky-300">Kpop</h2>
+      <h2 className="text-2xl font-semibold text-sky-300">K-Pop</h2>
 
       <form onSubmit={handleSearch} className="mt-4 flex gap-2">
         <input
@@ -70,32 +72,58 @@ function Kpop() {
         </p>
       )}
 
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {songs.map((song) => (
-          <li
-            key={song.trackId}
-            className="min-w-0 rounded-xl border border-slate-700 bg-slate-800 p-4"
-          >
-            <img
-              src={song.artworkUrl100}
-              alt={`${song.collectionName} cover`}
-              className="mb-3 w-full rounded-lg"
-            />
-            <h3 className="font-semibold wrap-anywhere text-sky-200">
-              {song.trackName}
-            </h3>
-            <p className="text-sm text-slate-300 wrap-anywhere">
-              {song.artistName}
-            </p>
-            <p className="text-sm text-slate-400 wrap-anywhere">
-              {song.collectionName}
-            </p>
-            {song.previewUrl && (
-              <audio controls className="mt-3 w-full" src={song.previewUrl} />
-            )}
-          </li>
-        ))}
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {songs.map((song) => {
+          const isSaved = isFavorite("song", song.trackId);
+          const art = song.artworkUrl100?.replace("100x100", "600x600");
+
+          return (
+            <li
+              key={song.trackId}
+              className="min-w-0 rounded-xl border border-slate-700 bg-slate-800 p-4"
+            >
+              <img
+                src={art}
+                alt={`${song.collectionName} cover`}
+                className="mb-3 aspect-[9/16] w-full rounded-lg object-cover"
+              />
+              <h3 className="font-semibold wrap-anywhere text-sky-200">
+                {song.trackName}
+              </h3>
+              <p className="text-sm text-slate-300 wrap-anywhere">
+                {song.artistName}
+              </p>
+              <p className="text-sm text-slate-400 wrap-anywhere">
+                {song.collectionName}
+              </p>
+              {song.previewUrl && (
+                <audio controls className="mt-3 w-full" src={song.previewUrl} />
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  isSaved
+                    ? removeFavorite("song", song.trackId)
+                    : addFavorite({
+                        type: "song",
+                        id: song.trackId,
+                        title: song.trackName,
+                        subtitle: song.artistName,
+                      })
+                }
+                className={`mt-3 rounded-lg border px-3 py-1 text-sm ${
+                  isSaved
+                    ? "border-pink-300 text-pink-300"
+                    : "border-sky-300 text-sky-300 hover:bg-sky-300 hover:text-slate-900"
+                }`}
+              >
+                {isSaved ? "Saved ✓" : "Save"}
+              </button>
+            </li>
+          );
+        })}
       </ul>
+
     </section>
   );
 }

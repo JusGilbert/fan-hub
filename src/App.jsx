@@ -13,7 +13,7 @@ const linkClass = ({ isActive }) =>
   
 function App () {
   return (
-    <div className="min-h-screen bg-slate-900 n-6 text-white">
+    <div className="min-h-screen bg-slate-900 px-6 py-16 text-white">
       <header className="mx-auto max-w-4xl text-center">
         <h1 className="text-4xl font-bold text-sky-300"> Fan Hub </h1>
         <nav className="mt-4 flex flex-wrap justify-center gap-2">
@@ -24,7 +24,7 @@ function App () {
             Anime
           </NavLink>
           <NavLink to="/kpop" className={linkClass}>
-            Kpop
+            K-Pop
           </NavLink>
           <NavLink to="/coffee" className={linkClass}>
             Coffee
